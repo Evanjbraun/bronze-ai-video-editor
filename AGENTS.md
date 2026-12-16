@@ -48,7 +48,7 @@ For a new video, start with `skills/create-video/SKILL.md`: it asks the user eig
 
 1. Read/fill `plan.md` BEFORE building; remove TODOs. Required syntax: `- Format: 1080x1920, 30fps, target length: 25 seconds` and `- Punchline moments: 4.25, 8.4` or `none`. Punchlines are exact decimal seconds inside the duration. Maintain the music/beat/drop timestamps, timeline table and notes. Identify people and actual scores; do not invent them.
 2. Probe every input. Copy originals from inbox/library to project assets; prepare trimmed copies with FFmpeg. Record original filenames and source offsets. Never modify originals in inbox or reuse-library originals. Do not rename, move or delete user footage.
-3. Reuse library/styles before inventing new presets. Save good new presets there with usage/attribution. Copy chosen styles, fonts, memes, music and SFX into project assets/compositions so projects are portable.
+3. Reuse the skills' presets (looks, flap title, sports kit) before inventing new ones; a preset used by one skill lives in that skill's folder, with usage and attribution. Copy chosen styles, fonts, music and SFX into project assets/compositions so projects are portable.
 4. Build index.html from the plan. Explicit root: 1080x1920, data-fps=30, exact data-duration. Mount one scene per file under compositions; root holds hosts/media/audio. Scene files contain markup/styles/scripts inside a template and style their root as #root. Host ID, composition ID and timeline key match. Use one finite paused timeline per composition, register on window.__timelines AFTER building. Never manually nest registered scene timelines.
 5. Lint after the first HTML pass. Run full check after the last edit. Fix all errors and inspect warnings; document deliberate warnings in REVIEW.md. Skipped browser audits are not passes.
 6. Start preview and confirm its printed HTTP URL returns 200. It is the user's review tool: share the URL after every change instead of rendering. Keep it alive through review; stop afterward. Requested MP4 delivery does not require another approval pause. All composition assets/scripts/fonts must be local; no render-time CDN dependencies.
@@ -75,7 +75,7 @@ Documented syntax: `npx hyperframes catalog --query "flash transition" --json`, 
 ./edit hf my-edit add editorial-flash-overlay --no-clipboard --json
 ```
 
-Catalog source downloads need network once; rendering the installed source is local. Inspect downloads, localize scripts/fonts and preserve attribution. Blocks install into compositions, components into compositions/components. Add prints a mount snippet. Adapt standalone full HTML to the nested template contract. Reusable flash source is in library/styles.
+Catalog source downloads need network once; rendering the installed source is local. Inspect downloads, localize scripts/fonts and preserve attribution. Blocks install into compositions, components into compositions/components. Add prints a mount snippet. Adapt standalone full HTML to the nested template contract. The flash overlay source is skills/scene-kit/editorial-flash-overlay.html.
 
 ## Known setup pitfalls
 

@@ -104,7 +104,7 @@ try {
     if (fs.existsSync(dir)) fail(`Project already exists: ${name}`);
     fs.cpSync(path.join(root, 'projects/_template'), dir, { recursive: true });
     fs.mkdirSync(path.join(root, 'inbox', name), { recursive: true });
-    for (const [source, target] of [['library/runtime/gsap.min.js', 'assets/gsap.min.js'], ['library/fonts/Inter-700.woff2', 'assets/fonts/Inter-700.woff2'], ['library/fonts/OFL.txt', 'assets/fonts/OFL.txt'], ['library/styles/meme-captions.css', 'assets/meme-captions.css']]) {
+    for (const [source, target] of [['library/gsap.min.js', 'assets/gsap.min.js'], ['library/fonts/Inter-700.woff2', 'assets/fonts/Inter-700.woff2'], ['library/fonts/OFL.txt', 'assets/fonts/OFL.txt'], ['library/meme-captions.css', 'assets/meme-captions.css']]) {
       fs.mkdirSync(path.dirname(path.join(dir, target)), { recursive: true });
       fs.copyFileSync(path.join(root, source), path.join(dir, target));
     }

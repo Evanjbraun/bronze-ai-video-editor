@@ -2,12 +2,6 @@
 
 An AI video editor for memes and short-form clips (1080x1920 Shorts, Reels and TikToks), built on [HyperFrames](https://github.com/heygen-com/hyperframes). You tell a coding agent (Claude Code, Codex) what the edit should be. It writes the edit as HTML and GSAP, checks it, reviews still frames and renders an MP4. Everything runs on your machine.
 
-<p align="center">
-  <a href="docs/demo/japan-trip.webm"><img src="docs/demo/japan-trip-preview.webp" width="300" alt="The demo's first six seconds: flash cuts on camera-shutter clicks, a split-flap JAPAN title over Dotonbori, then the drop on Shinjuku's 3D cat billboard"></a>
-</p>
-
-**Made with this tool:** 15 iPhone clips from a Japan trip, edited into 20 seconds of night city to mimic a reference video. The agent asked eight short questions, then did the rest: flash cuts on the song's camera-shutter clicks, a split-flap title, a cut on every bar and a cozy film grade. [Full video with sound](docs/demo/japan-trip.webm) (WebM, 9 MB).
-
 ## What it adds to HyperFrames
 
 - **A guided start:** ask for a video and the agent first asks eight short questions (purpose, platform, length, feel, a video to mimic, footage, music, text), then sets up the project (`skill create-video`).

@@ -1,17 +1,17 @@
 // skill grade <dir|file>... --to <dir> [--look cozy-night] [--force]   -> graded H.264 copies
 // skill grade <dir|file>... --preview [--look cozy-night] [--at 1.5]  -> one before/after sheet, nothing encoded
-// Looks are FFmpeg filter graphs in library/looks/<name>.txt (one line).
+// Looks are FFmpeg filter graphs in skills/grade/looks/<name>.txt (one line).
 import fs from 'node:fs';
 import path from 'node:path';
 import { flags, run, die, round, probe, FFMPEG, ROOT } from '../lib.mjs';
 
 const { pos, opt } = flags(process.argv.slice(2));
-const looks = fs.readdirSync(path.join(ROOT, 'library', 'looks')).filter(f => f.endsWith('.txt')).map(f => f.slice(0, -4));
+const looks = fs.readdirSync(path.join(ROOT, 'skills', 'grade', 'looks')).filter(f => f.endsWith('.txt')).map(f => f.slice(0, -4));
 if (!pos.length || (!opt.preview && typeof opt.to !== 'string')) die(`Usage: skill grade <dir|file>... --to <dir> | --preview [--look ${looks.join('|')}] [--at 1.5] [--force]`);
 const lookName = typeof opt.look === 'string' ? opt.look : 'cozy-night';
 if (!looks.includes(lookName)) die(`No look "${lookName}". Looks: ${looks.join(', ')}`);
 // Looks run in RGB: on YUV, blend/screen would mix the chroma planes and tint everything magenta.
-const LOOK = `format=gbrp,${fs.readFileSync(path.join(ROOT, 'library', 'looks', `${lookName}.txt`), 'utf8').trim()}`;
+const LOOK = `format=gbrp,${fs.readFileSync(path.join(ROOT, 'skills', 'grade', 'looks', `${lookName}.txt`), 'utf8').trim()}`;
 const files = pos.flatMap(p => {
   if (!fs.existsSync(p)) die(`Not found: ${p}`);
   return fs.statSync(p).isDirectory() ? fs.readdirSync(p).filter(f => /\.(mp4|mov|m4v|mkv|webm)$/i.test(f)).sort().map(f => path.join(p, f)) : [p];

@@ -95,7 +95,7 @@ if (opt.music) {
 let title = '';
 if (opt.title) {
   const t0 = when(opt['title-at'] ?? 0), t1 = opt['title-until'] ? when(opt['title-until']) : Math.min(DUR, t0 + 2);
-  for (const [from, to] of [['library/styles/flap-title.html', 'compositions/flap-title.html'], ['library/fonts/ArchivoBlack-400.woff2', 'assets/fonts/ArchivoBlack-400.woff2']]) {
+  for (const [from, to] of [['skills/montage/flap-title.html', 'compositions/flap-title.html'], ['library/fonts/ArchivoBlack-400.woff2', 'assets/fonts/ArchivoBlack-400.woff2']]) {
     fs.mkdirSync(path.dirname(path.join(dir, to)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, from), path.join(dir, to));
   }

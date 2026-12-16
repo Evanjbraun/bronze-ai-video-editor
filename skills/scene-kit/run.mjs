@@ -2,7 +2,7 @@
 // skill scene-kit hud   <project> --csv season.csv --at "4=8.45,5=10.35" [--prefill 3]
 // skill scene-kit scene <project> <id> --start S --dur D [--panel wide|43|full|trade|none] [--clip name] [--gain 1]
 //                        [--csv f --week N] [--stamp "TEXT|SUB@t:color"] [--tape "TEXT@t:color;TEXT2@t2:color"] [--frame color] [--replace]
-// Generates the sports-recap look (library/styles/sports-recap.css) and inserts root lines at the @markers in index.html.
+// Generates the sports-recap look (skills/scene-kit/sports-recap.css) and inserts root lines at the @markers in index.html.
 import fs from 'node:fs';
 import path from 'node:path';
 import { flags, projectDir, die, ROOT, round } from '../lib.mjs';
@@ -32,7 +32,7 @@ function csvRows(file) {
 if (cmd === 'init') {
   const dur = +(opt.dur || 0) || die('init needs --dur <seconds>');
   const lib = path.join(ROOT, 'library');
-  fs.copyFileSync(path.join(lib, 'styles/sports-recap.css'), path.join(dir, 'assets/recap.css'));
+  fs.copyFileSync(path.join(ROOT, 'skills', 'scene-kit', 'sports-recap.css'), path.join(dir, 'assets/recap.css'));
   for (const f of ['LeagueGothic-400.woff2', 'Oswald-700.woff2', 'ArchivoBlack-400.woff2', 'Inter-900.woff2', 'OFL.txt']) fs.copyFileSync(path.join(lib, 'fonts', f), path.join(dir, 'assets/fonts', f));
   const TINT = { gold: 'rgba(255,210,63,0.24), rgba(255,210,63,0) 72%', red: 'rgba(255,40,30,0.34), rgba(110,0,0,0.12) 78%', green: 'rgba(34,227,107,0.28), rgba(0,80,30,0.12) 78%', blue: 'rgba(60,120,255,0.28), rgba(0,20,80,0.12) 78%', night: null };
   const acts = String(opt.acts || '0:gold').split(',').map(a => { const [t, c] = a.split(':'); return { t: +t, c: c.replace('!', ''), snap: c.endsWith('!') }; });
@@ -113,7 +113,7 @@ ${tw}
     fs.rmSync(path.join(dir, 'compositions/opening.html'), { force: true }); // template placeholder scene
   } else console.log('index.html already customised: link assets/recap.css and add @markers manually (see SKILL.md).');
   if (opt.flash) { // white flash peaking exactly on a hit (library flash peaks 0.464 s after its start)
-    fs.copyFileSync(path.join(lib, 'styles/editorial-flash-overlay.html'), path.join(dir, 'compositions/editorial-flash-overlay.html'));
+    fs.copyFileSync(path.join(ROOT, 'skills', 'scene-kit', 'editorial-flash-overlay.html'), path.join(dir, 'compositions/editorial-flash-overlay.html'));
     insert('<!-- @overlays', `    <div id="editorial-flash-overlay" class="host clip" data-composition-id="editorial-flash-overlay" data-composition-src="compositions/editorial-flash-overlay.html" data-start="${round(+opt.flash - 0.464, 4)}" data-duration="0.8" data-width="1080" data-height="1920" data-track-index="4" data-track-kind="graphics"></div>`, ['id="editorial-flash-overlay"']);
   }
 } else if (cmd === 'hud') {
