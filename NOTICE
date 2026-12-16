@@ -1,0 +1,21 @@
+Bronze AI Video Editor
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project includes third-party material:
+
+- HyperFrames agent skills (.agents/skills/, pinned in skills-lock.json) and the
+  editorial-flash-overlay registry block (compositions/, library/styles/).
+  Copyright 2026 HeyGen, Inc. Apache License 2.0.
+  https://github.com/heygen-com/hyperframes
+
+- GSAP 3.15.0 (library/runtime/gsap.min.js). Copyright GreenSock.
+  Subject to https://gsap.com/standard-license. Its license header is kept.
+
+- Fonts in library/fonts/: Inter, League Gothic, Oswald and Archivo Black.
+  SIL Open Font License 1.1; copyright lines are in library/fonts/OFL.txt.
+
+setup.ps1 downloads, and this repository does not include: Node.js (MIT),
+the HyperFrames CLI (Apache-2.0) and its dependencies, yt-dlp (Unlicense)
+and Chrome headless shell.
+
+This project is not affiliated with HeyGen.

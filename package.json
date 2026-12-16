@@ -1,0 +1,7 @@
+{
+  "name": "bronze-ai-video-editor",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "hyperframesVersion": "0.10.46"
+}

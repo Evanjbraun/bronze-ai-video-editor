@@ -1,0 +1,18 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; font-family:Inter,sans-serif; color:#fff; background:#101916; }
+    #opening-title { position:absolute; left:140px; top:470px; width:600px; margin:0; font-size:88px; line-height:1.08; }
+  </style>
+  <div id="root" data-composition-id="opening" data-duration="25" data-width="1080" data-height="1920">
+    <div id="opening-beat" class="clip" data-start="0" data-duration="25" data-track-index="1" data-beat="hook">
+      <h1 id="opening-title">YOUR NEXT<br>GREAT EDIT</h1>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused:true });
+    tl.fromTo('#opening-title', { y:32, opacity:0.3 }, { y:0, opacity:1, duration:0.4, ease:'power3.out' }, 0);
+    tl.to({}, { duration:25 }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.opening = tl;
+  </script>
+</template>

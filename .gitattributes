@@ -1,0 +1,4 @@
+* text=auto
+# Shell scripts must keep LF endings to run on macOS and in Git Bash.
+edit text eol=lf
+*.sh text eol=lf

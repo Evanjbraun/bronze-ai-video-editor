@@ -1,0 +1,76 @@
+/* Sports-recap kit: HUD, scoreline, tape captions, rubber stamps, panel frames. Copied into a project by: ./edit skill scene-kit init <project>
+   Fonts: League Gothic, Oswald 700, Archivo Black, Inter 900 (SIL OFL 1.1) from the pinned HyperFrames 0.10.46 embedded font table; files in assets/fonts.
+   Key copy stays inside x=140..760, y=320..1200 (engine safe box). */
+@font-face { font-family:'Recap League'; src:url('fonts/LeagueGothic-400.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:block; }
+@font-face { font-family:'Recap Oswald'; src:url('fonts/Oswald-700.woff2') format('woff2'); font-weight:700; font-style:normal; font-display:block; }
+@font-face { font-family:'Recap Archivo'; src:url('fonts/ArchivoBlack-400.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:block; }
+@font-face { font-family:'Recap Inter'; src:url('fonts/Inter-900.woff2') format('woff2'); font-weight:900; font-style:normal; font-display:block; }
+
+:root {
+  --ground:#0b0b0e; --ink:#ffffff; --mute:#b4b8c0;
+  --gold:#ffd23f; --loss:#ff4a3d; --loss-tape:#d61f26; --win:#2bf06f; --win-tape:#22e36b;
+}
+
+/* ---------- type ---------- */
+.f-league { font-family:'Recap League',sans-serif; font-weight:400; }
+.f-oswald { font-family:'Recap Oswald',sans-serif; font-weight:700; }
+.f-archivo { font-family:'Recap Archivo',sans-serif; font-weight:400; }
+.c-loss { color:var(--loss); } .c-win { color:var(--win); } .c-gold { color:var(--gold); }
+.c-mute { color:var(--mute); } .c-ink { color:var(--ink); }
+
+/* ---------- reaction panel frames (drawn by each scene, above the root video) ---------- */
+.vframe { position:absolute; box-sizing:border-box; border:5px solid #fff; box-shadow:0 18px 60px rgba(0,0,0,.65); pointer-events:none; }
+.vf-wide { left:55px; top:560px; width:970px; height:550px; }
+.vf-43 { left:175px; top:560px; width:730px; height:550px; }
+.vf-full { left:-5px; top:465px; width:1090px; height:618px; }
+.vf-trade { left:215px; top:740px; width:650px; height:370px; }
+.vf-loss { border-color:var(--loss-tape); }
+.vf-win { border-color:var(--win-tape); }
+.vf-gold { border-color:var(--gold); }
+
+/* ---------- scoreline (two rows under the HUD) ---------- */
+.sl { position:absolute; left:140px; top:446px; width:620px; height:98px; }
+.sl-row { display:flex; align-items:center; height:46px; margin-bottom:6px; }
+.sl-tag { flex:0 0 96px; height:40px; box-sizing:border-box; text-align:center; font:700 28px/40px 'Recap Oswald',sans-serif; border-radius:4px; text-transform:uppercase; }
+.tag-week { background:var(--gold); color:#0b0b0e; }
+.tag-old { background:var(--loss-tape); color:#fff; }
+.tag-vs { border:2px solid var(--mute); color:var(--mute); line-height:36px; }
+.sl-name { flex:1 1 auto; min-width:0; padding-left:16px; font:700 32px/46px 'Recap Oswald',sans-serif; color:#fff; white-space:nowrap; text-transform:uppercase; }
+.sl-name.sm { font-size:29px; }
+.sl-score { flex:0 0 auto; padding-left:12px; font:700 40px/46px 'Recap Oswald',sans-serif; color:#fff; text-align:right; }
+
+/* ---------- caption tape (bottom-anchored, centred on x=450) ---------- */
+.tape-pos { position:absolute; left:140px; top:1070px; width:620px; height:126px; display:flex; align-items:flex-end; justify-content:center; }
+.tape { display:inline-block; padding:10px 30px 4px; font:400 100px/1 'Recap League',sans-serif; text-transform:uppercase; letter-spacing:1px; white-space:nowrap; box-shadow:0 10px 34px rgba(0,0,0,.6); }
+.tape.sm { font-size:80px; }
+.tape.xs { font-size:72px; }
+.tape-loss { background:var(--loss-tape); color:#fff; }
+.tape-win { background:var(--win-tape); color:#06120a; }
+.tape-gold { background:var(--gold); color:#0b0b0e; }
+.tape-ink { background:#fff; color:#0b0b0e; }
+
+/* ---------- rubber stamp (lower-left of the reaction panel by default) ---------- */
+.stamp-pos { position:absolute; width:320px; height:160px; display:flex; align-items:center; justify-content:center; }
+.sp-bl { left:140px; top:885px; }
+.sp-bl43 { left:200px; top:885px; }
+.sp-center { left:290px; top:1040px; }
+.stamp { display:inline-block; padding:10px 22px 6px; font:400 76px/1 'Recap Archivo',sans-serif; border:7px solid currentColor; border-radius:12px; background:rgba(8,8,10,.8); white-space:nowrap; text-align:center; }
+.stamp.big { font-size:96px; }
+.stamp.sm { font-size:60px; }
+.stamp-sub { display:block; font:700 30px/1.1 'Recap Oswald',sans-serif; letter-spacing:2px; margin-top:4px; }
+.st-loss { color:var(--loss); } .st-win { color:var(--win); } .st-gold { color:var(--gold); }
+
+/* ---------- root (index.html): hosts and reaction-video panels ---------- */
+.host { position:absolute; inset:0; }
+#backdrop { z-index:0; }
+.scene { z-index:2; }
+#hud { z-index:4; }
+#editorial-flash-overlay { z-index:6; }
+.vwrap { position:absolute; overflow:hidden; z-index:1; }
+.cam { position:absolute; inset:0; transform-origin:50% 50%; }
+.vid { position:absolute; left:0; top:0; width:100%; height:100%; object-fit:cover; background:#000; }
+.vw-wide { left:60px; top:565px; width:960px; height:540px; }   /* 16:9 */
+.vw-43 { left:180px; top:565px; width:720px; height:540px; }    /* 4:3 pillarboxed source: crops the black bars only */
+.vw-43 .vid { left:-120px; width:960px; }
+.vw-full { left:0; top:470px; width:1080px; height:608px; }     /* full-width dramatic beat */
+.vw-trade { left:220px; top:745px; width:640px; height:360px; } /* native 360p under a card */

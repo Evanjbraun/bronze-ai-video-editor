@@ -1,0 +1,31 @@
+<!-- Adapted from HyperFrames editorial-flash-overlay (Apache-2.0). Original retained alongside this file. -->
+<template>
+  <style>
+    #root {position:absolute;inset:0;pointer-events:none;}
+    #ef-flash {position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+    .ef-layer {position:absolute;inset:0;opacity:0;}
+    #ef-wash {background:#fffdfa;}
+    #ef-core {background:radial-gradient(ellipse at 37% 47%,#fff 0%,#fffdfa 45%,transparent 86%);transform-origin:38% 48%;}
+    #ef-sweep {background:linear-gradient(108deg,transparent 21%,#fffdfa 49%,#fff 53%,transparent 79%);}
+  </style>
+  <div id="root" data-composition-id="editorial-flash-overlay" data-duration="0.8" data-width="1080" data-height="1920">
+    <div id="ef-flash" aria-hidden="true" data-layout-ignore>
+      <div id="ef-wash" class="ef-layer"></div>
+      <div id="ef-core" class="ef-layer" data-layout-allow-overflow></div>
+      <div id="ef-sweep" class="ef-layer" data-layout-allow-overflow></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({paused:true});
+    const hit = .424; // 40 ms rise: peak at .464 s, or 4.0 s for the test mount.
+    tl.to({}, {duration:.8},0);
+    tl.to('#ef-wash',{opacity:.92,duration:.04,ease:'power4.in'},hit);
+    tl.fromTo('#ef-core',{opacity:0,scale:.86},{opacity:1,scale:1,duration:.05,ease:'power4.in'},hit-.01);
+    tl.fromTo('#ef-sweep',{opacity:0,xPercent:-12},{opacity:.9,xPercent:8,duration:.04,ease:'power4.in'},hit);
+    tl.to('#ef-wash',{opacity:0,duration:.18,ease:'power3.out'},hit+.04);
+    tl.to('#ef-core',{opacity:0,scale:1.18,duration:.29,ease:'power2.out'},hit+.04);
+    tl.to('#ef-sweep',{opacity:0,xPercent:28,duration:.29,ease:'power2.out'},hit+.04);
+    window.__timelines = window.__timelines || {};
+    window.__timelines['editorial-flash-overlay'] = tl;
+  </script>
+</template>

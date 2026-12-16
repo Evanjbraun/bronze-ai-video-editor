@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs the engine with its portable Node on macOS, or in Git Bash on Windows. PowerShell runs edit.ps1 instead.
+root=$(cd "$(dirname "$0")" && pwd)
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) node="$root/.tools/node-v22.24.0-darwin-arm64/bin/node" ;;
+  Darwin-x86_64) node="$root/.tools/node-v22.24.0-darwin-x64/bin/node" ;;
+  MINGW*|MSYS*|CYGWIN*) node="$root/.tools/node-v22.24.0-win-x64/node.exe" ;;
+  *) echo "Unsupported system: $(uname -sm). Use macOS or Windows." >&2; exit 1 ;;
+esac
+if [ ! -x "$node" ]; then
+  echo "Portable Node is missing from .tools: run setup.sh (macOS) or setup.ps1 (Windows)." >&2
+  exit 1
+fi
+exec "$node" "$root/scripts/editor.mjs" "$@"

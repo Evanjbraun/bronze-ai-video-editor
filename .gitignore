@@ -1,0 +1,17 @@
+# Your footage, projects and renders stay local
+inbox/**
+!inbox/.gitkeep
+projects/*
+!projects/_template/
+out/**
+!out/.gitkeep
+**/.hyperframes/
+node_modules/
+*.log
+# Self-contained toolchain, caches and scratch (installed by setup.ps1)
+.tools/
+.cache/
+.config/
+.tmp/
+.state/
+.runtime/
