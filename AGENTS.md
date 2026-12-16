@@ -34,7 +34,7 @@ Run `./edit <command>` from this directory. It runs `edit.ps1` in PowerShell and
 | `./edit doctor` | Diagnose required tools. Missing optional transcription/TTS/MusicGen/Docker is fine. |
 | `./edit hf my-edit snapshot --review --output frames/review --json` | Pass documented CLI args to the pinned local CLI for a project; use `.` for engine root. |
 | `./edit hf my-edit preview --stop` | Explicitly stop a preview when no longer needed. |
-| `./edit skill <name> [args]` | Run a repo-local shortcut from `skills/` (source, intake, music-map, scene-kit, mix, check-triage, review-pack, finish, deliver). |
+| `./edit skill <name> [args]` | Run a repo-local shortcut from `skills/` (create-video, reference, source, compress, intake, grade, montage, draft, wrap, music-map, scene-kit, mix, check-triage, review-pack, finish, deliver). |
 
 Helpers: `scripts/editor.mjs` implements commands, `scripts/env.mjs` confines cache/config/temp and disables telemetry, and the `edit` launchers select portable Node. Do not run the system's Node for this engine.
 
@@ -42,7 +42,7 @@ These helpers use the already-installed CLI outside the composition's dependency
 
 ## Skills (fast path)
 
-Start with `skills/fast-start/SKILL.md`, then use the skill for each step (`skills/README.md`). They replace hand-written FFmpeg analysis, scene boilerplate, check.json parsing and one-by-one image reviews, and they still follow this manual: review receipts, checks and render gates are unchanged.
+For a new video, start with `skills/create-video/SKILL.md`: it asks the user eight short kickoff questions and saves the answers as `brief.md`. **Never render to show the user a change.** Start `./edit preview <p>` once (it reloads on every save) and give the user its URL, and send `./edit skill draft <p>` (an MP4 in about 5 s) when they want a file. Ask for all their notes in one round. Run `finish pre` and `finish ship` once, after they approve; `pre` then reviews only what changed. When the user approves the final video, finish with `skills/wrap/SKILL.md`: it archives the project and cleans up, once. Then read `skills/fast-start/SKILL.md` and use the skill for each step (`skills/README.md`). They replace hand-written FFmpeg analysis, scene boilerplate, check.json parsing and one-by-one image reviews, and they still follow this manual: review receipts, checks and render gates are unchanged.
 
 ## Standard production loop
 
@@ -51,7 +51,7 @@ Start with `skills/fast-start/SKILL.md`, then use the skill for each step (`skil
 3. Reuse library/styles before inventing new presets. Save good new presets there with usage/attribution. Copy chosen styles, fonts, memes, music and SFX into project assets/compositions so projects are portable.
 4. Build index.html from the plan. Explicit root: 1080x1920, data-fps=30, exact data-duration. Mount one scene per file under compositions; root holds hosts/media/audio. Scene files contain markup/styles/scripts inside a template and style their root as #root. Host ID, composition ID and timeline key match. Use one finite paused timeline per composition, register on window.__timelines AFTER building. Never manually nest registered scene timelines.
 5. Lint after the first HTML pass. Run full check after the last edit. Fix all errors and inspect warnings; document deliberate warnings in REVIEW.md. Skipped browser audits are not passes.
-6. Start preview and confirm its printed HTTP URL returns 200. Keep it alive through review; stop afterward. Requested MP4 delivery does not require another approval pause. All composition assets/scripts/fonts must be local; no render-time CDN dependencies.
+6. Start preview and confirm its printed HTTP URL returns 200. It is the user's review tool: share the URL after every change instead of rendering. Keep it alive through review; stop afterward. Requested MP4 delivery does not require another approval pause. All composition assets/scripts/fonts must be local; no render-time CDN dependencies.
 7. BEFORE final rendering export stills at EVERY punchline and at the start and final actual frame. Also sample every scene midpoint and both sides of transitions. Run snapshot --review for beat/seam/phone sheets. OPEN ALL required stills with an image-viewing tool. Fix cropped text, wrong assets, contrast, blank footage and timing; then resnapshot changed work. Stills cannot prove continuous playback: sample motion between beats. Only then run reviewed. Plan/HTML/config/motion/asset changes invalidate the fingerprint and require fresh review; helpers enforce this.
 8. Render H.264 MP4/yuv420p at 1080x1920, 30fps to out/. Verify duration/resolution/fps/codec using ffprobe and report actual values. The helper saves out/<name>.report.json and decoded delivery stills under frames/rendered/. OPEN those and compare against snapshots. Measure audio presence/levels; do not claim to have heard sound or watched playback. Write REVIEW.md with creative decisions, verification, deliberate warnings and limits.
 

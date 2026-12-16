@@ -1,10 +1,10 @@
 // skill music-map <audio> [--fps 30] [--json out.json]
 // Sections (>=5 LU energy changes), frame-accurate onsets (20 ms RMS), drop, beat grid, per-section gain hints.
 import fs from 'node:fs';
-import { flags, probe, loudness, series, bucket, hf, jsonFrom, die, round } from '../lib.mjs';
+import { flags, probe, loudness, series, bucket, hf, jsonFrom, die, round, run, FFMPEG } from '../lib.mjs';
 
 const { pos, opt } = flags(process.argv.slice(2));
-const file = pos[0]; if (!file || !fs.existsSync(file)) die('Usage: skill music-map <audio> [--fps 30] [--json out.json]');
+const file = pos[0]; if (!file || !fs.existsSync(file)) die('Usage: skill music-map <audio> [--fps 30] [--json out.json] [--hits 0-1.5]');
 const fps = +(opt.fps || 30), p = probe(file);
 const M = bucket(series(file, { kind: 'M' }), 0.5);
 const avg = (a, b) => { const xs = M.filter(x => x.t >= a && x.t < b && x.v > -70).map(x => x.v); return xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : -70; };
@@ -43,7 +43,26 @@ console.log('\nchanges:'); for (const c of changes) console.log(`  ${c.d > 0 ? '
 if (drop) {
   console.log(`\nDROP: ${drop.onset}s = frame ${drop.frame}. Land the hit ON frame ${drop.frame}: tween end <= ${round(drop.frame / fps, 4)}s; clip switches at ${round(drop.frame / fps - 0.017, 3)}s.`);
   console.log(`beats after drop: ${beats.beatTimes.filter(b => b >= drop.onset - 0.05).slice(0, 16).map(b => round(b, 3)).join(', ')}`);
+  // Bars: count 1-2-3-4 from the drop. Cutting on bar starts keeps a montage on the phrase.
+  const d0 = beats.beatTimes.findIndex(b => b >= drop.onset - 0.05);
+  if (d0 >= 0) console.log(`bars from the drop (every 4 beats): ${beats.beatTimes.map((b, i) => [b, i]).filter(([, i]) => i >= d0 && (i - d0) % 4 === 0).map(([b, i]) => `b${i} ${round(b, 3)}`).join(', ')}`);
+}
+// Hits: sharp clicks (shutters, snaps, hi-hats) in a window, from high-passed energy in 2 ms steps.
+let hits = [];
+if (typeof opt.hits === 'string') {
+  const [a, b] = opt.hits.split('-').map(Number);
+  const r = run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-ss', a, '-t', b - a, '-i', file, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], { encoding: 'buffer' });
+  const x = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, Math.floor(r.stdout.length / 4)), hop = 32, e = [];
+  for (let i = 0; i + hop < x.length; i += hop) { let v = 0; for (let j = i + 1; j < i + hop; j++) v += (x[j] - x[j - 1]) ** 2; e.push(v); }
+  const med = [...e].sort((p, q) => p - q)[e.length >> 1] || 1e-12;
+  for (let k = 2; k < e.length - 2; k++) {
+    if (e[k] > med * 25 && e[k] >= e[k - 1] && e[k] > e[k + 1] && e[k] > e[k - 2] && e[k] > e[k + 2]) {
+      const t = a + (k * hop) / 16000;
+      if (!hits.length || t - hits.at(-1) > 0.06) hits.push(round(t, 3));   // a click-clack pair counts once
+    }
+  }
+  console.log(`\nhits ${opt.hits}s: ${hits.map(t => `${t} (f${Math.round(t * fps)})`).join(', ') || 'none'}`);
 }
 const peakGain = Math.max(...sections.filter(s => s.I != null).map(s => -16 - s.I));
 console.log(`\nmix: data-volume ~ ${round(Math.min(3.98, 10 ** (Math.min(12, peakGain) / 20)), 3)} covers the quietest section; shape the rest with 'skill mix lane'.`);
-if (opt.json) fs.writeFileSync(opt.json, JSON.stringify({ file, duration: p.duration, fps, bpm: beats.bpm, beats: beats.beatTimes, sections, changes, drop }, null, 2));
+if (opt.json) fs.writeFileSync(opt.json, JSON.stringify({ file, duration: p.duration, fps, bpm: beats.bpm, beats: beats.beatTimes, sections, changes, drop, hits }, null, 2));

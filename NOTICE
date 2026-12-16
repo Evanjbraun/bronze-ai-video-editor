@@ -3,8 +3,9 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 This project includes third-party material:
 
-- HyperFrames agent skills (.agents/skills/, pinned in skills-lock.json) and the
-  editorial-flash-overlay registry block (compositions/, library/styles/).
+- HyperFrames agent skills (.agents/skills/, pinned in skills-lock.json), the
+  editorial-flash-overlay registry block (compositions/, library/styles/), and
+  the split-flap-board block, whose drum timing library/styles/flap-title.html adapts.
   Copyright 2026 HeyGen, Inc. Apache License 2.0.
   https://github.com/heygen-com/hyperframes
 

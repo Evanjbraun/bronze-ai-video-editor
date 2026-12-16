@@ -15,3 +15,7 @@ node_modules/
 .tmp/
 .state/
 .runtime/
+
+# Finished projects packed by skill wrap
+archive/*
+!archive/.gitkeep

@@ -1,0 +1,87 @@
+<!-- Flap title: a word whose letters flip forward through the alphabet like a split-flap board, then lock left to right.
+     Drum-walk timing adapted from the HyperFrames split-flap-board block (Apache-2.0). Set per mount with
+     data-variable-values on the host, e.g. '{"text":"TOKYO","size":190}'. Match data-width/height to the project.
+     Fonts: copy library/fonts/ArchivoBlack-400.woff2 to the project's assets/fonts. -->
+<template>
+  <style>
+    @font-face { font-family:'Flap Title'; src:url('assets/fonts/ArchivoBlack-400.woff2') format('woff2'); font-display:block; }
+    #ft-root { position:absolute; inset:0; pointer-events:none; }
+    #ft-word { position:absolute; left:0; right:0; text-align:center; white-space:pre; line-height:1; transform:translateY(-50%); font-family:'Flap Title',sans-serif; }
+    .ft-cell { position:relative; display:inline-block; }
+    .ft-sizer { visibility:hidden; }
+    .ft-glyph { position:absolute; left:-50%; top:0; width:200%; text-align:center; transform-origin:50% 50%; }
+  </style>
+  <div id="ft-root" data-composition-id="flap-title" data-duration="3" data-width="1920" data-height="1080">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="ft-defs"></defs></svg>
+    <div id="ft-word" data-layout-allow-overflow></div>
+  </div>
+  <script>
+    (function () {
+      const v = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+      const num = (x, d) => (Number.isFinite(+x) && x !== '' && x != null ? +x : d);
+      const text = String(v.text || 'TOKYO').toUpperCase();
+      const cfg = {
+        color: v.color || '#D80000',
+        size: num(v.size, 190),         // font size in px
+        y: num(v.y, 62),                // vertical centre, % of height
+        start: num(v.start, 0),         // block-local second the flipping begins
+        flap: num(v.flap, 0.06),        // seconds per flap
+        flips: num(v.flips, 8),         // flaps for the first letter
+        lockStagger: num(v.lockStagger, 0.08), // each later letter locks this much after the one before
+        blur: num(v.blur, 0.055),       // peak vertical blur, as a fraction of the font size
+      };
+      const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', N = ALPHA.length;
+      const word = document.getElementById('ft-word'), defs = document.getElementById('ft-defs');
+      Object.assign(word.style, { top: cfg.y + '%', fontSize: cfg.size + 'px', color: cfg.color });
+
+      const cells = [...text].map((ch, i) => {
+        const cell = document.createElement('span'), sizer = document.createElement('span'), glyph = document.createElement('span');
+        cell.className = 'ft-cell'; sizer.className = 'ft-sizer'; glyph.className = 'ft-glyph';
+        sizer.textContent = ch; glyph.textContent = ch;
+        cell.append(sizer, glyph); word.append(cell);
+        const target = ALPHA.indexOf(ch);
+        if (target < 0) return { glyph, fixed: true };
+        // One vertical-only blur per letter: a flap moves up and down, never sideways.
+        const id = `ft-blur-${i}`;
+        defs.insertAdjacentHTML('beforeend', `<filter id="${id}" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="0 0"/></filter>`);
+        const steps = cfg.flips + Math.round((i * cfg.lockStagger) / cfg.flap);
+        // Letters flip out of phase, as on a real board.
+        return { glyph, target, steps, phase: (i * 0.618) % 1 * 0.6, blurNode: defs.lastElementChild.firstElementChild, filter: `url(#${id})` };
+      });
+
+      // Pure function of block time, so any frame can be rendered on its own.
+      function paint(t) {
+        const local = t - cfg.start;
+        word.style.opacity = local < 0 ? '0' : '1';
+        for (const c of cells) {
+          if (c.fixed) continue;
+          const raw = Math.max(0, local) / cfg.flap + c.phase, count = Math.floor(raw), p = raw - count;
+          if (local < 0 || count >= c.steps) {
+            c.glyph.textContent = ALPHA[c.target];
+            c.glyph.style.transform = '';
+            c.glyph.style.filter = '';
+            continue;
+          }
+          // Walk the drum forward and land on the target: outgoing until the flap is edge-on, then incoming.
+          const from = (c.target - c.steps + count + N * 4) % N;
+          const fold = Math.sin(p * Math.PI);
+          c.glyph.textContent = ALPHA[p < 0.5 ? from : (from + 1) % N];
+          c.glyph.style.transform = `scaleY(${(0.3 + 0.7 * Math.abs(Math.cos(p * Math.PI))).toFixed(3)})`;
+          c.blurNode.setAttribute('stdDeviation', `0 ${(cfg.size * cfg.blur * (0.35 + 0.65 * fold)).toFixed(2)}`);
+          c.glyph.style.filter = `${c.filter} brightness(${(1 - 0.3 * fold).toFixed(3)})`;
+        }
+      }
+
+      // GSAP does not fire callbacks on seek; a setter on the tweened object always runs.
+      let now = 0;
+      const driver = {};
+      Object.defineProperty(driver, 't', { get: () => now, set: (x) => { now = x; paint(x); } });
+      const dur = parseFloat(document.getElementById('ft-root').dataset.duration) || 3;
+      const tl = gsap.timeline({ paused: true });
+      tl.to(driver, { t: dur, duration: dur, ease: 'none' }, 0);
+      paint(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['flap-title'] = tl;
+    })();
+  </script>
+</template>

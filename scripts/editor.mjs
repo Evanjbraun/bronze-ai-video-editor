@@ -147,7 +147,8 @@ try {
     if (review.fingerprint !== fingerprint(dir) || required.some(t => !review.times.includes(t))) fail('Fresh visual frame review is required. Run frames, VIEW the stills, then reviewed.');
     check(dir);
     const output = path.join(root, 'out', `${args[0]}.mp4`);
-    hf(['render', '--format', 'mp4', '--fps', '30', '--quality', 'delivery', '--workers', '2', '--output', output], dir);
+    const wi = args.indexOf('--workers'), workers = wi > 0 ? Math.max(1, Math.min(8, Math.floor(+args[wi + 1]) || 2)) : 2;   // each worker is a Chrome (~256 MB)
+    hf(['render', '--format', 'mp4', '--fps', '30', '--quality', 'delivery', '--workers', String(workers), '--output', output], dir);
     const info = probe(output);
     if (info.width !== 1080 || info.height !== 1920 || info.fps !== 30 || info.videoCodec !== 'h264' || info.pixelFormat !== 'yuv420p' || !info.bytes || Math.abs(info.duration - settings.duration) > 0.1) fail('Encoded output does not match the delivery contract.');
     const decoded = path.join(dir, 'frames/rendered');

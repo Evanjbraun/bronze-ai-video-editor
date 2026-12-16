@@ -32,18 +32,26 @@ for (const f of files) {
   }
   if (p.vcodec && p.duration > 0) {
     const row = path.join(out, `row-${String(rows.length).padStart(3, '0')}.png`);
+    // Portrait clips get tall cells so phone footage stays readable; rows share one width so they stack.
+    const [cw, ch] = p.height > p.width ? [200, 356] : [240, 136];
     ffOk(['-i', f, '-vf', [
-      `fps=${N}/${p.duration}`, 'scale=240:136:force_original_aspect_ratio=decrease', 'pad=240:136:(ow-iw)/2:(oh-ih)/2:black',
-      drawtext('%{pts\\:hms}', { raw: true, size: 15, y: 116 }), `tile=${N}x1:padding=2`, 'pad=iw:ih+28:0:28:black',
+      `fps=${N}/${p.duration}`, `scale=${cw}:${ch}:force_original_aspect_ratio=decrease`, `pad=${cw}:${ch}:(ow-iw)/2:(oh-ih)/2:black`,
+      drawtext('%{pts\\:hms}', { raw: true, size: 15, y: ch - 20 }), `tile=${N}x1:padding=2`, `pad=${N * 242 - 2}:ih+28:0:28:black`,
       drawtext(`${name}  ${p.duration}s  ${p.width}x${p.height}`, { size: 19, color: 'white', y: 4 }),
     ].join(','), '-frames:v', 1, row]);
-    rows.push(row);
+    rows.push({ row, h: ch + 28 });
   }
   items.push(it);
 }
 const sheets = [];
-for (let i = 0; i < rows.length; i += 8) sheets.push(stack(rows.slice(i, i + 8), path.join(out, `sheet-${sheets.length + 1}.png`)));
-rows.forEach(r => fs.rmSync(r, { force: true }));
+// Up to 8 rows or about 1800 px a sheet, whichever comes first.
+for (let i = 0; i < rows.length;) {
+  let j = i, h = 0;
+  while (j < rows.length && j - i < 8 && (j === i || h + rows[j].h <= 1800)) h += rows[j++].h;
+  sheets.push(stack(rows.slice(i, j).map(r => r.row), path.join(out, `sheet-${sheets.length + 1}.png`)));
+  i = j;
+}
+rows.forEach(r => fs.rmSync(r.row, { force: true }));
 
 const fmtWin = w => (w || []).map(([a, b]) => `${a}-${b}`).join(' ');
 const md = ['| file | dur | video | audio | LUFS | TP | active windows (s) |', '| --- | ---: | --- | --- | ---: | ---: | --- |',

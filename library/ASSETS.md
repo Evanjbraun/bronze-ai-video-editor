@@ -3,6 +3,8 @@
 - runtime/gsap.min.js: GSAP 3.15.0 copied from the pinned HyperFrames distribution. Preserve its embedded copyright/license header: https://gsap.com/standard-license/.
 - fonts/Inter-700.woff2: Inter bold copied from HyperFrames' bundled font assets. Font project: https://github.com/rsms/inter.
 - styles/editorial-flash-overlay.html: adapted HyperFrames registry item; original source is styles/editorial-flash-overlay.original.html. HyperFrames is Apache-2.0.
+- styles/flap-title.html: a word whose letters flip forward through the alphabet like a split-flap board and lock left to right. Adapted from the HyperFrames split-flap-board block (Apache-2.0). Set text, color, size and timing per mount with `data-variable-values`; needs fonts/ArchivoBlack-400.woff2 in the project.
+- looks/<name>.txt: one-line FFmpeg filter graphs for `skill grade`. cozy-night: warm cream highlights, teal-black shadows, glow, grain, vignette.
 - styles/meme-captions.css and caption-pop.html: local presets. Copy CSS into project assets alongside fonts/Inter-700.woff2.
 - sfx/test-impact.wav and music/test-bed.wav: synthesized locally with FFmpeg for the setup test.
 

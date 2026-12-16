@@ -1,23 +1,21 @@
 ---
 name: finish
-description: The whole end of an edit (check, frames, review pack, reviewed, render, deliver), one engine process at a time with a memory guard and cleanup. Use once the edit is done.
+description: Check, review, render and deliver, one engine process at a time, guarded. Use only after the user approves the preview.
 ---
 # Finish
 
-1. `./edit skill finish pre <p> ["extra times"]`: check (prints triage and stops on failure), fresh frames, `snapshot --review`, review-pack. Prints the images to open.
-2. Open every image. Fix anything wrong, then run `pre` again.
-3. `./edit skill finish ship <p> [export dir] [--force]`: `reviewed`, `render`, review-pack (open `compare-*`) and, given a dir, `deliver`.
+Never render to show a change: use `draft` or the live preview. Run this once the user approves.
 
-**Guard (before each run):**
-- Closes idle `warmCheck.js` and orphaned headless Chrome.
-- Refuses a second engine run.
-- Refuses on low memory (Windows commit 6 GB, ship 8; macOS available 2, ship 3), naming top users.
+1. `./edit skill finish pre <p> ["extra times"] [--full]`: check (prints triage, stops on failure), required stills, and a review of **only what changed** since the last `pre` (none for audio-only edits). A first run, `--full`, or a style or script change re-checks every seam.
+2. Open every image listed; fix, then `pre` again.
+3. `./edit skill finish ship <p> [export dir] [--force] [--workers 2]`: `reviewed`, `render`, `compare-*`, `deliver`. Each worker is a Chrome (~256 MB); 4 took a 20 s montage from 75 to 69 s.
 
-**Cleanup (after every step):** the same close-out, then reports leftovers.
+**Guard:** closes idle warm checks and orphaned Chrome, refuses a second engine run, refuses on low memory (Windows commit 6 GB, ship 8; macOS available 2, ship 3).
 
-**Why:** `check` and `render` keep Chrome alive for about 5 minutes, and stopping a background task orphans it. Overlapping runs can exhaust memory and crash other apps.
+**Cleanup:** the same close-out after every step.
 
 **Rules:**
-- Foreground only. Never run two at once.
-- Finish plan.md edits before `pre`; any later edit voids the receipt.
+- Foreground, one at a time.
+- Any edit after `pre` voids the receipt.
 - `ship` attests you opened the stills.
+- After the user approves the render: `skill wrap`, once.
