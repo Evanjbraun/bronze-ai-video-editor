@@ -1,8 +1,8 @@
-// skill wrap <project> [--web-mb 9.5] [--preview 0-6] [--keep]   -> pack a finished project into archive/<project>/ and clean up
+// skill wrap <project> [--web-mb 8] [--preview 0-6] [--keep]   -> pack a finished project into archive/<project>/ and clean up
 // skill wrap restore <project>                    -> unpack it back into projects/, inbox/ and out/
 import fs from 'node:fs';
 import path from 'node:path';
-import { flags, run, die, round, probe, sha256, guard, cleanup, FFMPEG, ROOT } from '../lib.mjs';
+import { flags, run, die, round, probe, sha256, guard, cleanup, FFMPEG, FFPROBE, ROOT } from '../lib.mjs';
 
 const { pos, opt } = flags(process.argv.slice(2));
 const restore = pos[0] === 'restore', name = restore ? pos[1] : pos[0];
@@ -13,7 +13,7 @@ const box = path.join(ROOT, 'archive', name);
 const zips = { project: path.join(box, `${name}-project.zip`), work: path.join(box, `${name}-work.zip`) };
 const tar = args => { const r = run(TAR, args, { cwd: ROOT }); if (r.status) die(`tar failed: ${r.stderr.trim()}`); return r.stdout; };
 const entries = zip => tar(['-tf', zip]).split(/\r?\n/).filter(l => l && !l.endsWith('/'));
-const mb = p => round(fs.statSync(p).size / 1048576, 1);
+const mb = p => round(fs.statSync(p).size / 1e6, 1);   // decimal MB, as GitHub counts its 10 MB limit
 
 if (restore) {
   for (const z of Object.values(zips)) if (!fs.existsSync(z)) die(`Missing ${rel(z)}`);
@@ -39,16 +39,17 @@ if (!fs.existsSync(finalMp4) || (fs.existsSync(outMp4) && sha256(outMp4) !== sha
 
 // 2. Small copies for the web, each under --web-mb (GitHub takes video up to 10 MB on free plans):
 //    MP4 (H.264) plays everywhere; WebM (VP9 + Opus) looks better at the same size. Two-pass, retried smaller if over.
-const webMp4 = path.join(box, `${name}-web.mp4`), webWebm = path.join(box, `${name}-web.webm`), limit = +(opt['web-mb'] || 9.5);
+const webMp4 = path.join(box, `${name}-web.mp4`), webWebm = path.join(box, `${name}-web.webm`), limit = +(opt['web-mb'] || 8);
 const src = probe(finalMp4);
 const srcKbps = Math.floor((src.bytes * 8) / 1000 / src.duration);
 const scale = "scale='if(gt(iw,ih),min(1280,iw),-2)':'if(gt(iw,ih),-2,min(1280,ih))'";
-const isFresh = f => fs.existsSync(f) && fs.statSync(f).mtimeMs > fs.statSync(finalMp4).mtimeMs && mb(f) <= limit;
+const isFresh = f => fs.existsSync(f) && fs.statSync(f).mtimeMs > fs.statSync(finalMp4).mtimeMs && mb(f) <= limit
+  && Math.abs((run(FFPROBE, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).stdout.trim() || 0) - src.duration) < 0.2;   // a cut-short copy is rebuilt
 for (const [out, video, audio] of [
   [webMp4, ['-c:v', 'libx264', '-preset', 'slow'], ['-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart']],
   [webWebm, ['-c:v', 'libvpx-vp9', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2'], ['-c:a', 'libopus', '-b:a', '128k']],
 ]) {
-  for (let kbps = Math.min(Math.floor((limit * 8 * 1024 * 0.94) / src.duration) - 128, srcKbps, 8000), tries = isFresh(out) ? 3 : 0; tries < 3; tries++, kbps = Math.floor(kbps * 0.85)) {
+  for (let kbps = Math.min(Math.floor((limit * 8000 * 0.94) / src.duration) - 128, srcKbps, 8000), tries = isFresh(out) ? 3 : 0; tries < 3; tries++, kbps = Math.floor(kbps * 0.85)) {
     const log = path.join(ROOT, '.tmp', `wrap-${name}`);
     const common = ['-hide_banner', '-loglevel', 'error', '-y', '-i', finalMp4, '-vf', scale, ...video, '-b:v', `${kbps}k`, '-pix_fmt', 'yuv420p', '-passlogfile', log];
     const p1 = run(FFMPEG, [...common, '-pass', '1', '-an', '-f', 'null', '-']);
