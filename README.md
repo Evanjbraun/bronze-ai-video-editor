@@ -2,9 +2,13 @@
 
 An AI video editor for memes and short-form clips (1080x1920 Shorts, Reels and TikToks), built on [HyperFrames](https://github.com/heygen-com/hyperframes). You tell a coding agent (Claude Code, Codex) what the edit should be. It writes the edit as HTML and GSAP, checks it, reviews still frames and renders an MP4. Everything runs on your machine.
 
+<div align="center">
 
 https://github.com/user-attachments/assets/e1b6d79c-5253-4a50-b68b-0105be6ae240
 
+<sub>Made with this tool from 15 iPhone clips: flash cuts on the song's camera-shutter clicks, a split-flap title, a cut on every bar and a cozy film grade. Unmute for sound.</sub>
+
+</div>
 
 ## What it adds to HyperFrames
 
