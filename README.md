@@ -4,9 +4,9 @@ An AI video editor for memes and short-form clips (1080x1920 Shorts, Reels and T
 
 <div align="center">
 
-https://github.com/user-attachments/assets/e1b6d79c-5253-4a50-b68b-0105be6ae240
-
 <sub>Made with this tool from 15 iPhone clips: flash cuts on the song's camera-shutter clicks, a split-flap title, a cut on every bar and a cozy film grade. Unmute for sound.</sub>
+
+https://github.com/user-attachments/assets/e1b6d79c-5253-4a50-b68b-0105be6ae240
 
 </div>
 
