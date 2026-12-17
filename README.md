@@ -1,3 +1,5 @@
+![Bronze AI Video Editor: a split-flap board flipping from BRAUN to BRONZE](.github/banner.png)
+
 # Bronze AI Video Editor
 
 An AI video editor for memes and short-form clips (1080x1920 Shorts, Reels and TikToks), built on [HyperFrames](https://github.com/heygen-com/hyperframes). You tell a coding agent (Claude Code, Codex) what the edit should be. It writes the edit as HTML and GSAP, checks it, reviews still frames and renders an MP4. Everything runs on your machine.
