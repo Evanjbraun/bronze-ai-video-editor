@@ -11,6 +11,8 @@
 
 An AI video editor for memes and short-form clips (1080x1920 Shorts, Reels and TikToks), built on [HyperFrames](https://github.com/heygen-com/hyperframes). You tell a coding agent (Claude Code, Codex) what the edit should be. It writes the edit as HTML and GSAP, checks it, reviews still frames and renders an MP4. Everything runs on your machine.
 
+Think of Bronze as the starter tier: it covers the core of an AI edit, from the first questions to the final render. Each skill is a one-page guide and a small script, so it's easy to build on. Add your own skills for the videos you make.
+
 <div align="center">
 
 <sub>An example: I gave my agent 15 clips from my Japan trip and a video whose style I liked, and it quickly turned them into this. Unmute for sound.</sub>
@@ -21,18 +23,13 @@ https://github.com/user-attachments/assets/e1b6d79c-5253-4a50-b68b-0105be6ae240
 
 ## What it adds to HyperFrames
 
-- **A guided start:** ask for a video and the agent first asks eight short questions (purpose, platform, length, feel, a video to mimic, footage, music, text), then sets up the project (`skill create-video`).
-- **Finding clips:** search YouTube, find a clip by a quoted line in its captions, scan a clip as a time-labelled contact sheet, and turn GIFs into seekable sprite strips (`skill source`).
-- **Phone clips made edit-ready:** iPhone HDR footage is tone-mapped to SDR and turned into H.264 MP4s with a keyframe every second; location metadata is removed (`skill compress`).
-- **A film look:** named grades as FFmpeg presets, with a before/after preview. `cozy-night` gives warm cream highlights, teal-black shadows, glow and grain (`skill grade`).
-- **Beat-cut montages:** write a cut list against the song's beats (`b6` = beat 6) and get every cut on the right frame, plus music and a split-flap title (`skill montage`).
-- **Preview, don't render:** the live preview plays every change in your browser as soon as it's saved, and `skill draft` makes a low-res MP4 in about 5 seconds. The full render runs once, after you approve, and its review re-checks only what changed (`skill draft`, `skill finish`).
-- **Copy a video you like:** `skill reference` breaks a reference video down in seconds: the real cuts, its song's beats and bars, and clicks like camera shutters to put flash cuts on.
-- **A guarded finish:** check, frames, review sheets, render and deliver in order. Rendering needs a fresh review receipt (`skill finish`).
-- **Tidy wrap-up:** once you approve the video, everything is packed into `archive/<project>/`: the final video, MP4 and WebM copies under 10 MB for the web, a looping preview for a README, zipped source and work files, and a lessons file (`skill wrap`).
-- **Memory safety:** one engine run at a time. It closes idle warm-check processes and orphaned headless Chrome, and refuses to start when free memory is low.
-- **Fully local:** tools, caches and config stay inside this folder. Telemetry, update checks and sign-in are off.
-- **Short agent manual:** `AGENTS.md` plus one short skill per step, so the agent follows the same loop with fewer tokens.
+- **Guided start:** eight quick questions, then the agent sets everything up.
+- **Mimic a video:** maps a reference's cuts, song beats and shutter clicks.
+- **Find clips:** search YouTube by a quoted line and grab the moment.
+- **Beat-synced montages:** every cut lands on the song's beat, frame-exact.
+- **Live preview:** see each change in seconds; render once, after approval.
+- **Film looks:** one-command color grades with a before/after preview.
+- **Local and safe:** no telemetry, one render at a time, memory-guarded.
 
 ## Requirements
 
