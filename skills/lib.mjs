@@ -26,15 +26,26 @@ export const projectDir = name => { const d = path.join(ROOT, 'projects', name |
 export const sha256 = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 export const round = (x, n = 2) => +(+x).toFixed(n);
 
-export function flags(argv) { // positional args + --key value / --flag
-  const pos = [], opt = {};
+export function flags(argv, booleans = []) { // positional args + --key value / --flag
+  const pos = [], opt = {}; // a yes/no flag (booleans) never takes the next arg as its value
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith('--')) { pos.push(a); continue; }
-    const v = argv[i + 1];
-    if (v === undefined || v.startsWith('--')) opt[a.slice(2)] = true; else { opt[a.slice(2)] = v; i++; }
+    const v = argv[i + 1], k = a.slice(2);
+    if (booleans.includes(k) || v === undefined || v.startsWith('--')) opt[k] = true; else { opt[k] = v; i++; }
   }
   return { pos, opt };
+}
+
+// An empty output folder for a skill. Its default under .tmp is cleared; a folder the user named with
+// --out is cleared only if this skill made it, so --out can never wipe footage or frames.
+export function freshDir(out, skill, inputs = []) {
+  const under = (dir, p) => { const r = path.relative(dir, p); return !r.startsWith('..') && !path.isAbsolute(r); };
+  const mark = path.join(out, `.made-by-${skill}`), tmp = path.join(ROOT, '.tmp');
+  if (inputs.some(f => under(out, path.resolve(f)))) die(`${out} holds the input: pick another --out folder.`);
+  const ours = (under(tmp, out) && path.relative(tmp, out) !== '') || fs.existsSync(mark);
+  if (!ours && fs.existsSync(out) && fs.readdirSync(out).length) die(`${out} has files ${skill} didn't make: pick an empty or new --out folder.`);
+  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(mark, '');
 }
 
 export function probe(file) {

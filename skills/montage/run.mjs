@@ -33,6 +33,7 @@ const cuts = rows.map((l, i) => {
 cuts.forEach((c, i) => {
   if (i && c.at <= cuts[i - 1].at) die(`Cut ${i + 1} (${c.label}) does not come after cut ${i}.`);
   c.dur = r3((i + 1 < cuts.length ? cuts[i + 1].at : DUR) - c.at);
+  if (c.dur <= 0) die(`Cut ${i + 1} (${c.label}) starts at or after --dur ${DUR}.`);
 });
 if (cuts[0].at !== 0) die('The first cut must start at 0.');
 
@@ -61,9 +62,11 @@ const clipsDir = path.join(dir, 'assets', 'clips'); fs.mkdirSync(clipsDir, { rec
 const lengths = {};
 for (const c of cuts) {
   const dest = path.join(clipsDir, `${c.clip}.mp4`);
-  if (!fs.existsSync(dest)) {
-    const src = opt.from && path.resolve(opt.from, `${c.clip}.mp4`);   // --from is relative to the repo root
-    if (!src || !fs.existsSync(src)) die(`Missing clip ${c.clip}.mp4 in assets/clips${opt.from ? ` or ${opt.from}` : ' (pass --from)'}.`);
+  const src = opt.from && path.resolve(opt.from, `${c.clip}.mp4`);   // --from is relative to the repo root
+  const have = fs.existsSync(dest), fresh = src && fs.existsSync(src);
+  if (!have && !fresh) die(`Missing clip ${c.clip}.mp4 in assets/clips${opt.from ? ` or ${opt.from}` : ' (pass --from)'}.`);
+  if (fresh && (!have || fs.statSync(src).mtimeMs > fs.statSync(dest).mtimeMs)) { // re-graded since: take the new one
+    if (have) console.log(`Updated ${c.clip}.mp4 from ${opt.from}`);
     fs.copyFileSync(src, dest);
   }
   lengths[c.clip] ??= probe(dest).duration;
@@ -95,13 +98,15 @@ if (opt.music) {
 let title = '';
 if (opt.title) {
   const t0 = when(opt['title-at'] ?? 0), t1 = opt['title-until'] ? when(opt['title-until']) : Math.min(DUR, t0 + 2);
+  if (!(t1 > t0) || t0 >= DUR) die('The title must start inside the video and end after it starts (--title-at, --title-until).');
   for (const [from, to] of [['skills/montage/flap-title.html', 'compositions/flap-title.html'], ['library/fonts/ArchivoBlack-400.woff2', 'assets/fonts/ArchivoBlack-400.woff2']]) {
     fs.mkdirSync(path.dirname(path.join(dir, to)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, from), path.join(dir, to));
   }
   const block = path.join(dir, 'compositions/flap-title.html');
   fs.writeFileSync(block, fs.readFileSync(block, 'utf8').replace(/data-duration="[\d.]+" data-width="\d+" data-height="\d+"/, `data-duration="${r3(t1 - t0)}" data-width="${W}" data-height="${H}"`));
-  const vars = JSON.stringify({ text: String(opt.title), y: +(opt['title-y'] ?? 45), size: +(opt['title-size'] ?? 200) });
+  // In a single-quoted attribute: an apostrophe would end it ("LET'S GO") and & would start an entity.
+  const vars = JSON.stringify({ text: String(opt.title), y: +(opt['title-y'] ?? 45), size: +(opt['title-size'] ?? 200) }).replace(/'/g, '\\u0027').replace(/&/g, '\\u0026');
   title = `    <div id="title" class="clip" data-composition-id="flap-title" data-composition-src="compositions/flap-title.html" data-start="${r3(t0)}" data-duration="${r3(t1 - t0)}" data-width="${W}" data-height="${H}" data-track-index="3" data-track-kind="graphics" data-variable-values='${vars}'></div>`;
 }
 

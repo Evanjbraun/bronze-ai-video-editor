@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { flags, run, die, round, probe, sha256, guard, cleanup, FFMPEG, FFPROBE, ROOT } from '../lib.mjs';
 
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['keep']);
 const restore = pos[0] === 'restore', name = restore ? pos[1] : pos[0];
 if (!/^[a-z0-9][a-z0-9_-]*$/.test(name || '')) die('Usage: skill wrap <project> [--web-mb 9.5] [--keep] | skill wrap restore <project>');
 const TAR = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : '/usr/bin/tar'; // bsdtar: writes zip
@@ -49,7 +49,9 @@ for (const [out, video, audio] of [
   [webMp4, ['-c:v', 'libx264', '-preset', 'slow'], ['-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart']],
   [webWebm, ['-c:v', 'libvpx-vp9', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2'], ['-c:a', 'libopus', '-b:a', '128k']],
 ]) {
-  for (let kbps = Math.min(Math.floor((limit * 8000 * 0.94) / src.duration) - 128, srcKbps, 8000), tries = isFresh(out) ? 3 : 0; tries < 3; tries++, kbps = Math.floor(kbps * 0.85)) {
+  const start = Math.min(Math.floor((limit * 8000 * 0.94) / src.duration) - 128, srcKbps, 8000);
+  if (start < 150) die(`${src.duration} s is too long for a web copy under ${limit} MB: pass a bigger --web-mb.`);
+  for (let kbps = start, tries = isFresh(out) ? 3 : 0; tries < 3; tries++, kbps = Math.floor(kbps * 0.85)) {
     const log = path.join(ROOT, '.tmp', `wrap-${name}`);
     const common = ['-hide_banner', '-loglevel', 'error', '-y', '-i', finalMp4, '-vf', scale, ...video, '-b:v', `${kbps}k`, '-pix_fmt', 'yuv420p', '-passlogfile', log];
     const p1 = run(FFMPEG, [...common, '-pass', '1', '-an', '-f', 'null', '-']);
@@ -58,10 +60,11 @@ for (const [out, video, audio] of [
     if (p2.status) die(`Web copy failed (${path.basename(out)}): ${p2.stderr.trim()}`);
     if (mb(out) <= limit) break;
   }
+  if (mb(out) > limit) console.warn(`${path.basename(out)} is ${mb(out)} MB, still over --web-mb ${limit}.`);
 }
 // A silent looping preview for a README, which shows images from the repo inline but not videos: --preview a-b.
 const preview = path.join(box, `${name}-preview.webp`), [pa, pb] = String(opt.preview || '0-6').split('-').map(Number);
-if (!isFresh(preview) || opt.preview) {
+if (!(fs.existsSync(preview) && fs.statSync(preview).mtimeMs > fs.statSync(finalMp4).mtimeMs) || opt.preview) {
   const r = run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-ss', pa, '-t', pb - pa, '-i', finalMp4, '-an',
     '-vf', "fps=12,scale='if(gt(iw,ih),640,-2)':'if(gt(iw,ih),-2,640)':flags=lanczos", '-c:v', 'libwebp_anim', '-q:v', '70', '-loop', '0', preview]);
   if (r.status) die(`Preview failed: ${r.stderr.trim()}`);
@@ -77,10 +80,13 @@ const mine = dir => { const f = path.join(ROOT, dir, dir.endsWith('intake') ? 'i
 const scratch = ['.tmp/intake', '.tmp/grade'].filter(mine);
 const projectFiles = walk(proj).filter(f => !f.startsWith(`${proj}/frames/`));
 const assetHash = new Map(projectFiles.filter(f => f.startsWith(`${proj}/assets/`)).map(f => [`${fs.statSync(path.join(ROOT, f)).size}:${sha256(path.join(ROOT, f))}`, f]));
-const inboxFiles = walk(inbox), names = new Set(inboxFiles.map(f => path.basename(f)));
+const inboxFiles = walk(inbox);
 const compressed = new Set();
-try {
-  for (const e of JSON.parse(fs.readFileSync(path.join(ROOT, inbox, 'compress.json'), 'utf8'))) if (e.output && names.has(e.source)) compressed.add(`${inbox}/${e.output}`);
+try { // left out only when its original, a different file, is zipped (PXL_1.mp4 converts to PXL_1.mp4)
+  for (const e of JSON.parse(fs.readFileSync(path.join(ROOT, inbox, 'compress.json'), 'utf8'))) {
+    const out = `${inbox}/${e.output}`;
+    if (e.output && inboxFiles.some(f => f !== out && path.basename(f) === e.source)) compressed.add(out);
+  }
 } catch { /* no compress report: keep everything */ }
 const left = [];
 const workFiles = [
@@ -93,6 +99,8 @@ const workFiles = [
   ...walk(`${proj}/frames`).filter(f => /\/frames\/[^/]+\.(png|json)$|\/frames\/review\/[^/]+\.(jpg|json)$/.test(f)),
   ...walk(`.tmp/review-pack/${name}`), ...scratch.flatMap(walk), ...walk(`out/${name}.report.json`),
 ];
+const odd = process.platform === 'win32' && [...projectFiles, ...workFiles].find(f => /[^\x20-\x7e]/.test(f));
+if (odd) die(`Windows' zip tool can't store this name: ${odd}\nRename it with plain letters, digits and punctuation (no accents or curly quotes), then run wrap again.`);
 const listFile = path.join(ROOT, '.tmp', `wrap-${name}-list.txt`);
 for (const [zip, files] of [[zips.project, projectFiles], [zips.work, workFiles]]) {
   fs.rmSync(zip, { force: true });

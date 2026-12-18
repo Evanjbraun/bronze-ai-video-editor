@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { flags, projectDir, die, ROOT, round } from '../lib.mjs';
 
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['replace', 'force']);
 const [cmd, name, sid] = pos;
 const dir = projectDir(name), index = path.join(dir, 'index.html');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');

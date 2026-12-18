@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { flags, run, die, round, FFMPEG, FFPROBE } from '../lib.mjs';
 
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['force']);
 if (!pos.length || typeof opt.to !== 'string') die('Usage: skill compress <dir|file>... --to <dir> [--short 1080] [--fps 30] [--force]');
 const SHORT = +(opt.short || 1080), FPS = +(opt.fps || 30);
 if (!(SHORT >= 2) || !(FPS > 0)) die('--short and --fps must be positive numbers.');
@@ -24,6 +24,15 @@ for (const f of files) {
   seen.set(key, f);
 }
 fs.mkdirSync(out, { recursive: true });
+// Earlier runs into this folder: keep their entries, and never take another phone's IMG_0001 as done.
+const reportFile = path.join(out, 'compress.json');
+let prior = []; try { prior = JSON.parse(fs.readFileSync(reportFile, 'utf8')); } catch { /* first run here */ }
+const before = new Map(prior.filter(e => e.output).map(e => [e.output.toLowerCase(), e]));
+const sameSource = (e, f) => e.from ? path.resolve(e.from) === f && e.inBytes === fs.statSync(f).size : e.source === path.basename(f);
+if (!opt.force) for (const f of files) {
+  const e = before.get(path.basename(target(f)).toLowerCase());
+  if (e && fs.existsSync(target(f)) && !sameSource(e, f)) die(`${path.basename(target(f))} in ${out} came from a different ${e.source}: rename ${f} or use --force.`);
+}
 
 function inspect(file) {
   const r = run(FFPROBE, ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file]);
@@ -50,7 +59,7 @@ console.log(`${files.length} videos -> ${out}`);
 for (const [i, f] of files.entries()) {
   const src = inspect(f), dest = target(f), name = path.basename(f), tag = `[${i + 1}/${files.length}] ${name}`;
   if (!src) { console.log(`${tag}: not a readable video, skipped`); report.push({ source: name, error: 'not a readable video' }); continue; }
-  const entry = { source: name, output: path.basename(dest), captured: src.captured, duration: src.duration,
+  const entry = { source: name, from: f, inBytes: src.bytes, output: path.basename(dest), captured: src.captured, duration: src.duration,
     in: `${src.width}x${src.height} ${src.codec} ${src.fps} fps${src.hdr ? ` HDR ${src.transfer}` : ''}`, inMB: mb(src.bytes) };
   if (fs.existsSync(dest) && !opt.force) {
     const done = inspect(dest);
@@ -74,7 +83,8 @@ for (const [i, f] of files.entries()) {
   console.log(`${tag}: ${entry.in}, ${entry.inMB} MB -> ${done.width}x${done.height}, ${mb(done.bytes)} MB (${round((Date.now() - t0) / 1000, 1)} s)`);
 }
 
-fs.writeFileSync(path.join(out, 'compress.json'), JSON.stringify(report, null, 2));
+const now = new Set(report.filter(e => e.output).map(e => e.output.toLowerCase()));
+fs.writeFileSync(reportFile, JSON.stringify([...prior.filter(e => !now.has((e.output || '').toLowerCase()) && !(e.error && report.some(r => r.source === e.source))), ...report], null, 2));
 const ok = report.filter(e => !e.error), failed = report.length - ok.length;
 const sum = k => round(ok.reduce((s, e) => s + (e[k] || 0), 0), 1);
 console.log(`Done: ${ok.length} ready, ${failed} failed. ${sum('inMB')} MB -> ${sum('outMB')} MB. Report: ${path.join(out, 'compress.json')}`);

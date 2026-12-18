@@ -6,7 +6,7 @@ import path from 'node:path';
 import { flags, projectDir, run, die, guard, cleanup, ROOT } from '../lib.mjs';
 import { snapshotState, diff, timesFor } from './delta.mjs';
 
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['full', 'force']);
 const [mode, name, extra] = pos;
 if (!['pre', 'ship'].includes(mode) || !name) die('Usage: skill finish pre <project> ["extra times"] [--full] | skill finish ship <project> [export dir] [--force] [--workers 2]');
 const dir = projectDir(name);

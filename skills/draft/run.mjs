@@ -40,7 +40,7 @@ videos.forEach((v, i) => { graph.push(`[${last}][v${i}]overlay=eof_action=pass:e
 const ui = ['C:/Windows/Fonts/arialbd.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf'].find(f => fs.existsSync(f));
 const ff = f => f.replace(/\\/g, '/').replace(':', '\\:');
 const post = [];
-for (const t of titles) post.push(`drawtext=${ui ? `fontfile='${ff(ui)}':` : ''}text='${t.text.replace(/[':\\]/g, '')}':fontsize=${Math.round(t.size * k)}:fontcolor=${t.color}:x=(w-text_w)/2:y=h*${t.y / 100}-text_h/2:enable='between(t,${t.start},${round(t.start + t.dur, 3)})'`);
+for (const t of titles) post.push(`drawtext=${ui ? `fontfile='${ff(ui)}':` : ''}expansion=none:text='${t.text.replace(/[':\\]/g, '')}':fontsize=${Math.round(t.size * k)}:fontcolor=${t.color}:x=(w-text_w)/2:y=h*${t.y / 100}-text_h/2:enable='between(t,${t.start},${round(t.start + t.dur, 3)})'`);
 if (fadeTag) post.push(`fade=t=out:st=${+attr(fadeTag, 'data-start')}:d=${+attr(fadeTag, 'data-duration')}`);
 post.push(`drawtext=${ui ? `fontfile='${ff(ui)}':` : ''}text='%{pts\\:hms}  f%{n}':fontsize=${Math.round(H / 48)}:fontcolor=white:box=1:boxcolor=black@0.55:x=10:y=10`);
 graph.push(`[${last}]${post.join(',')}[vout]`);

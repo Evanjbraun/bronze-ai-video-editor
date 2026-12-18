@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { flags, projectDir, measure, measureText, sha256, die, ROOT } from '../lib.mjs';
 
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['force']);
 const [name, dest] = pos;
 if (!name || !dest) die('Usage: skill deliver <project> <destDir> [--force]');
 projectDir(name);

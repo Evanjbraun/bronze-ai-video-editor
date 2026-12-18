@@ -25,7 +25,7 @@ const FIX = {
   container_overflow: 'Text wider than its box: shorten it or use a smaller class (.tape.sm/.xs, .stamp.sm).',
   font_family_without_font_face: 'Declare @font-face to assets/fonts in the linked CSS; use PS-prefixed family names.',
 };
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['run']);
 const dir = projectDir(pos[0]);
 if (opt.run) spawnSync(process.execPath, [path.join(ROOT, 'scripts/editor.mjs'), 'check', pos[0]], { stdio: 'ignore', env: process.env, windowsHide: true });
 const file = path.join(dir, 'check.json');

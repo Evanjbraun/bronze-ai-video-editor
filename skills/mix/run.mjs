@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { flags, measure, measureText, series, bucket, hf, projectDir, die, round, ROOT } from '../lib.mjs';
 
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['keep']);
 const [cmd, target] = pos;
 
 function timeline(file, step) {

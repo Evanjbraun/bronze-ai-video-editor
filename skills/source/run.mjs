@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { flags, run, die, probe, ffOk, drawtext, FFPROBE, ROOT, round } from '../lib.mjs';
 
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['audio']);
 const [cmd, a1, a2] = pos;
 const YTDLP = [process.env.YTDLP, path.join(ROOT, '.tools', process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp')].find(p => p && fs.existsSync(p)) || die('yt-dlp missing: run setup (setup.ps1 or setup.sh), or set YTDLP to its path');
 const yt = args => run(YTDLP, ['--no-warnings', '--no-playlist', ...args]);

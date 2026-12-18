@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { flags, run, die, round, probe, FFMPEG, ROOT } from '../lib.mjs';
 
-const { pos, opt } = flags(process.argv.slice(2));
+const { pos, opt } = flags(process.argv.slice(2), ['force', 'preview']);
 const looks = fs.readdirSync(path.join(ROOT, 'skills', 'grade', 'looks')).filter(f => f.endsWith('.txt')).map(f => f.slice(0, -4));
 if (!pos.length || (!opt.preview && typeof opt.to !== 'string')) die(`Usage: skill grade <dir|file>... --to <dir> | --preview [--look ${looks.join('|')}] [--at 1.5] [--force]`);
 const lookName = typeof opt.look === 'string' ? opt.look : 'cozy-night';
@@ -19,12 +19,14 @@ const files = pos.flatMap(p => {
 if (!files.length) die('No videos found.');
 
 if (opt.preview) {
-  // Before over after, one column per clip, at --at seconds (or mid-clip when shorter).
+  // Before over after, one column per clip, at --at seconds (or mid-clip when shorter). Each frame sits in
+  // the same 360x640 box, so portrait and landscape clips share a sheet.
+  const FIT = 'scale=360:640:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=360:640:(ow-iw)/2:(oh-ih)/2';
   const dir = path.join(ROOT, '.tmp', 'grade'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const cols = files.slice(0, 8).map((f, i) => {
     const at = Math.min(+(opt.at || 1.5), probe(f).duration / 2), out = path.join(dir, `col-${i}.png`);
     const r = run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-ss', at, '-i', f, '-frames:v', '1', '-filter_complex',
-      `[0:v]scale=360:-2,split[a][b];[b]scale=1080:-2,${LOOK},scale=360:-2[g];[a][g]vstack`, out]);
+      `[0:v]split[a][b];[a]${FIT}[a2];[b]scale=1080:-2,${LOOK},${FIT}[g];[a2][g]vstack`, out]);
     if (r.status) die(`Preview failed on ${path.basename(f)}:\n${r.stderr.trim()}`);
     return out;
   });

@@ -2,7 +2,7 @@
 // One pass over all media: probe, loudness, speech/activity windows, ONE combined contact sheet.
 import fs from 'node:fs';
 import path from 'node:path';
-import { flags, probe, loudness, series, ffOk, drawtext, stack, die, ROOT, round } from '../lib.mjs';
+import { flags, freshDir, probe, loudness, series, ffOk, drawtext, stack, die, ROOT, round } from '../lib.mjs';
 
 const { pos, opt } = flags(process.argv.slice(2));
 if (!pos.length) die('Usage: skill intake <dir|file>... [--out dir] [--frames 6]');
@@ -10,7 +10,7 @@ const EXT = /\.(mp4|mov|mkv|webm|m4v|wav|mp3|m4a|aac|flac|ogg)$/i;
 const files = pos.flatMap(p => fs.statSync(p).isDirectory()
   ? fs.readdirSync(p).filter(f => EXT.test(f)).sort().map(f => path.join(p, f)) : [p]);
 const out = path.resolve(opt.out || path.join(ROOT, '.tmp', 'intake'));
-fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+freshDir(out, 'intake', files);
 const N = +(opt.frames || 6);
 
 const items = [], rows = [];

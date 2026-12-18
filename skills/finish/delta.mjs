@@ -37,7 +37,10 @@ export function diff(prev, cur) {
     return { full: `changed outside a timed element: ${l.slice(0, 80)}` };
   }
   for (const [f, h] of Object.entries(cur.comps)) if (prev.comps[f] !== h) {
-    const w = hostWindow(f); if (!w.length) return { full: `${f} changed and is not mounted from index.html` }; windows.push(...w);
+    const w = hostWindow(f); if (!w.length) return { full: `${f} changed and is not mounted from index.html` };
+    // Start, middle and end stills can miss a change inside a long one (an event at 10 s of a 55 s HUD).
+    if (w.some(([s, e]) => e - s > 3)) return { full: `${f} changed and runs longer than 3 s` };
+    windows.push(...w);
   }
   for (const [f, s] of Object.entries(cur.assets)) if (prev.assets[f] && prev.assets[f] !== s) {
     const w = [...b].filter(l => attr(l, 'src') === f).map(l => [+attr(l, 'data-start'), +attr(l, 'data-start') + +(attr(l, 'data-duration') || 0)]);

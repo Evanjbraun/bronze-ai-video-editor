@@ -3,7 +3,7 @@
 // packs every still into the FEWEST images to open: required pairs, all-stills sheets, seam stacks, MP4-vs-snapshot grid.
 import fs from 'node:fs';
 import path from 'node:path';
-import { flags, projectDir, ffOk, drawtext, stack, tile, die, ROOT } from '../lib.mjs';
+import { flags, freshDir, projectDir, ffOk, drawtext, stack, tile, die, ROOT } from '../lib.mjs';
 
 const { pos, opt } = flags(process.argv.slice(2));
 const dir = projectDir(pos[0]), frames = path.join(dir, 'frames');
@@ -24,7 +24,7 @@ const cap = path.join(frames, 'capture.json');
 if (!fs.existsSync(cap)) die('Run `./edit frames <project> "<extra times>"` first.');
 const c = JSON.parse(fs.readFileSync(cap, 'utf8'));
 const out = path.resolve(opt.out || path.join(ROOT, '.tmp', 'review-pack', pos[0]));
-fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+freshDir(out, 'review-pack', [frames]);
 const stills = c.report.frames.filter(f => fs.existsSync(f.path)).sort((a, b) => a.time - b.time);
 const near = (list, t) => list.find(f => Math.abs(f.time - t) < 0.002);
 const fmt = t => +(+t).toFixed(3);

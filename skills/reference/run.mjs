@@ -4,7 +4,7 @@
 // With --project, the song goes to assets/music/reference-song.wav and the map to music-map.json, ready for montage.
 import fs from 'node:fs';
 import path from 'node:path';
-import { flags, run, die, round, probe, ff, FFMPEG, ROOT } from '../lib.mjs';
+import { flags, freshDir, run, die, round, probe, ff, FFMPEG, ROOT } from '../lib.mjs';
 
 const { pos, opt } = flags(process.argv.slice(2));
 const src = pos[0];
@@ -13,7 +13,7 @@ const p = probe(src), D = p.duration, t0 = Date.now();
 const proj = typeof opt.project === 'string' ? path.join(ROOT, 'projects', opt.project) : null;
 if (proj && !fs.existsSync(proj)) die(`No project: ${opt.project}`);
 const out = path.resolve(opt.out || path.join(ROOT, '.tmp', 'reference', path.parse(src).name));
-fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+freshDir(out, 'reference', [src]);
 const grab = (re, text) => [...text.matchAll(re)].map(m => +m[1]);
 
 // 1. Recording junk: frozen and black stretches, and silence at the start.
