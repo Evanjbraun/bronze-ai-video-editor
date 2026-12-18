@@ -2,7 +2,7 @@ import './env.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,6 +24,28 @@ function run(exe, argv, cwd = root, capture = false) {
   return capture ? result.stdout : '';
 }
 function hf(argv, cwd = root, capture = false) { return run(process.execPath, [cli, ...argv], cwd, capture); }
+// A background preview that closes itself after --idle minutes (default PREVIEW_IDLE_MINUTES or 120) with no
+// change to the project's files. Studio saves each edit to those files, so closing loses nothing; 0 keeps it open.
+function preview(dir, name, argv) {
+  const i = argv.indexOf('--idle'), rest = i < 0 ? argv : argv.filter((_, k) => k !== i && k !== i + 1);
+  const idle = Number(i < 0 ? (process.env.PREVIEW_IDLE_MINUTES ?? 120) : argv[i + 1]);
+  if (!(idle >= 0)) fail('--idle takes minutes: 120 by default, 0 to keep the preview open.');
+  const r = spawnSync(process.execPath, [cli, 'preview', '--background', '--no-open', ...rest], {
+    cwd: dir, env: { ...process.env, PWD: dir, HYPERFRAMES_PLUGIN_CWD: dir }, encoding: 'utf8', windowsHide: true, timeout: 180_000,
+  });
+  if (r.error) throw r.error;
+  process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
+  if (r.status !== 0) fail(`preview failed (${r.status}).`);
+  const server = (r.stdout || '').match(/Server\s+(https?:\/\/\S+)/)?.[1];
+  if (!idle || !server || rest.some(a => ['--stop', '--context', '--selection'].includes(a))) return;
+  const pidFile = path.join(root, '.tmp', `preview-idle-${name}.pid`);
+  const running = pid => { try { return process.kill(pid, 0); } catch { return false; } };
+  if (fs.existsSync(pidFile) && running(+fs.readFileSync(pidFile, 'utf8'))) return console.log(`Closes itself after ${idle} min with no changes.`);
+  fs.mkdirSync(path.dirname(pidFile), { recursive: true });
+  const watcher = spawn(process.execPath, [path.join(root, 'scripts', 'preview-idle.mjs'), name, idle, server], { detached: true, stdio: 'ignore', windowsHide: true });
+  fs.writeFileSync(pidFile, String(watcher.pid)); watcher.unref();
+  console.log(`Closes itself after ${idle} min with no changes (--idle 0 keeps it open).`);
+}
 function project(name) {
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(name || '')) fail('Use a project slug such as my-edit.');
   const dir = path.join(root, 'projects', name);
@@ -159,7 +181,7 @@ try {
   } else if (['lint', 'check', 'preview'].includes(command)) {
     const dir = project(args[0]);
     if (command === 'check') check(dir);
-    else if (command === 'preview') hf(['preview', '--background', '--no-open', ...args.slice(1)], dir);
+    else if (command === 'preview') preview(dir, args[0], args.slice(1));
     else hf(['lint', '--json'], dir);
   } else if (command === 'doctor') {
     hf(['doctor', '--json']);

@@ -27,7 +27,7 @@ Run `./edit <command>` from this directory. It runs `edit.ps1` in PowerShell and
 | `./edit cut ./inbox/my-edit/clip.mp4 1.2 4.8 ./projects/my-edit/assets/reaction.mp4` | Re-encode an exact source interval with FFmpeg, H.264/AAC, 30fps. Times are decimal seconds. Refuses overwrites and outputs in inbox/library. |
 | `./edit lint my-edit` | Fast structural lint while authoring. |
 | `./edit check my-edit` | Full lint/runtime/layout/contrast/motion/audio gate; save check.json. |
-| `./edit preview my-edit` | Persistent local browser editor; prints its URL. No browser opening, so it does not touch the user's normal browser profile. Verify HTTP 200. |
+| `./edit preview my-edit` | Persistent local browser editor; prints its URL. No browser opening, so it does not touch the user's normal browser profile. Verify HTTP 200. Closes itself after 2 hours with no change to the project's files (Studio saves every edit to them, so nothing is lost): `--idle <minutes>` or `PREVIEW_IDLE_MINUTES` changes that, `0` keeps it open. Log: `.tmp/preview-idle-<project>.log`. |
 | `./edit frames my-edit "1,4.2,8.4"` | Render stills into frames/. Always includes first/last frame and ALL punchline times from the plan. |
 | `./edit reviewed my-edit` | Record that you actually OPENED and inspected every required still. Never run this before viewing. A local review receipt, not a permission request. |
 | `./edit render my-edit` | Require fresh frame review, check, render out/my-edit.mp4, verify ffprobe metadata, decode delivery stills, print duration/dimensions/fps/size. |
